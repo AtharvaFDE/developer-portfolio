@@ -1,0 +1,58 @@
+.nav a {
+  position: relative;
+  transition: color 180ms ease;
+}
+
+.nav a.active {
+  color: #87c1ff;
+}
+
+.nav a.active::after {
+  position: absolute;
+  right: 0;
+  bottom: -10px;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ba7dff, #63baff);
+  box-shadow: 0 0 10px #63baff5c;
+  content: "";
+}
+
+@media (min-width: 761px) and (max-width: 850px) {
+  .header {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .brand {
+    gap: 9px;
+    font-size: 13px;
+  }
+
+  .nav {
+    gap: 12px;
+  }
+
+  .nav a {
+    font-size: 10px;
+  }
+
+  .connect {
+    gap: 5px;
+    padding: 10px 11px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 760px) {
+  .nav a.active::after {
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: 0;
+    width: 3px;
+    height: 18px;
+    transform: translateY(-50%);
+  }
+}

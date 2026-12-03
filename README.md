@@ -56,7 +56,9 @@ Practice pages use paths such as `/practices/data-engineering`. Configure the ho
 ├── vite.config.js
 ├── public/
 │   └── images/
-│       ├── atharva0.png ... atharva3.png
+│       ├── atharva0.png
+│       ├── technology-icons/
+│       │   └── (technology logo SVGs)
 │       ├── logo.png
 │       ├── logo-transparent.png
 │       └── mountain.png

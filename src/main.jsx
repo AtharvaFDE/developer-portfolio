@@ -13,10 +13,12 @@ import {
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import "./style.css";
+import "./navigation-responsive.css";
 import "./hero-background.css";
 import "./technology-globe-loader.css";
 import SelectedWorkSection from "./components/selected-work/SelectedWorkSection.jsx";
 import SystemIntro from "./components/system-intro/SystemIntro.jsx";
+import AboutPage from "./components/about/AboutPage.jsx";
 
 const contactLinks = {
   github: "https://github.com/Atha-rva",
@@ -26,9 +28,6 @@ const contactLinks = {
 
 const portraitImages = [
   { src: "/images/atharva0.png", alt: "Atharva standing with a relaxed smile" },
-  { src: "/images/atharva1.png", alt: "Atharva pointing toward the portfolio" },
-  { src: "/images/atharva2.png", alt: "Atharva seated and smiling" },
-  { src: "/images/atharva3.png", alt: "Atharva standing with a backpack and tablet" },
 ];
 
 function shouldShowSystemIntro() {
@@ -51,11 +50,17 @@ function shouldShowSystemIntro() {
   }
 }
 
-const TechnologyGlobeSection = React.lazy(() =>
+const SkillsSection = React.lazy(() =>
   import("./components/technology-globe/TechnologyGlobeSection.jsx"),
 );
+const TechnologyDocsPage = React.lazy(() =>
+  import("./components/technology-docs/TechnologyDocsPage.jsx"),
+);
+const ExperiencePage = React.lazy(() =>
+  import("./components/experience/ExperiencePage.jsx"),
+);
 
-class TechnologyGlobeErrorBoundary extends React.Component {
+class SkillsSectionErrorBoundary extends React.Component {
   state = { hasError: false };
 
   static getDerivedStateFromError() {
@@ -63,14 +68,14 @@ class TechnologyGlobeErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, errorInfo) {
-    console.error("Failed to render the technology globe section.", error, errorInfo);
+    console.error("Failed to render the skills section.", error, errorInfo);
   }
 
   render() {
     if (this.state.hasError) {
       return (
         <div className="technology-load-error" role="alert">
-          The technology globe could not be loaded. Please refresh the page to try
+          The skills section could not be loaded. Please refresh the page to try
           again.
         </div>
       );
@@ -80,7 +85,7 @@ class TechnologyGlobeErrorBoundary extends React.Component {
   }
 }
 
-function DeferredTechnologyGlobe() {
+function DeferredSkillsSection() {
   const sectionRef = useRef(null);
   const [shouldLoad, setShouldLoad] = useState(false);
 
@@ -103,73 +108,93 @@ function DeferredTechnologyGlobe() {
   return (
     <div className="toolkit-deferred" id="skills" ref={sectionRef}>
       {shouldLoad && (
-        <TechnologyGlobeErrorBoundary>
+        <SkillsSectionErrorBoundary>
           <React.Suspense
             fallback={
               <div className="technology-load-fallback" role="status">
-                Loading interactive technology globe…
+                Loading data engineering skills…
               </div>
             }
           >
-            <TechnologyGlobeSection />
+            <SkillsSection />
           </React.Suspense>
-        </TechnologyGlobeErrorBoundary>
+        </SkillsSectionErrorBoundary>
       )}
     </div>
   );
 }
 
-const navigation = ["Home", "About", "Skills", "Projects", "Contact"];
-
-const technologies = [
-  { name: "React", url: "https://react.dev/", className: "react-logo" },
-  { name: "TypeScript", url: "https://www.typescriptlang.org/", className: "typescript-logo" },
-  { name: "JavaScript", url: "https://developer.mozilla.org/docs/Web/JavaScript", className: "javascript-logo" },
-  { name: "Tailwind CSS", url: "https://tailwindcss.com/", className: "tailwind-logo" },
-  { name: "Node.js", url: "https://nodejs.org/", className: "node-logo" },
-  { name: "Git", url: "https://git-scm.com/", className: "git-logo" },
+const navigation = [
+  { id: "home", label: "Home", href: "#home" },
+  { id: "about", label: "About", href: "#about" },
+  { id: "experience", label: "Experience", href: "/experience" },
+  { id: "skills", label: "Skills", href: "#skills" },
+  { id: "docs", label: "Docs", href: "/docs" },
+  { id: "projects", label: "Projects", href: "#projects" },
+  { id: "contact", label: "Contact", href: "#contact" },
 ];
 
-function TechBadges() {
+function isDocsRoute() {
+  return /^\/docs\/?$/.test(window.location.pathname);
+}
+
+function isExperienceRoute() {
+  return /^\/experience\/?$/.test(window.location.pathname);
+}
+
+function isStandalonePageRoute() {
+  return isDocsRoute() || isExperienceRoute();
+}
+
+const technologies = [
+  { name: "Python", icon: "python.svg", url: "https://www.python.org/" },
+  {
+    name: "Apache Spark",
+    icon: "apache-spark.svg",
+    url: "https://spark.apache.org/",
+  },
+  { name: "Kafka", icon: "kafka-icon.svg", url: "https://kafka.apache.org/" },
+  {
+    name: "Databricks",
+    icon: "databricks-icon.svg",
+    url: "https://www.databricks.com/",
+  },
+  {
+    name: "Apache Airflow",
+    icon: "apache-airflow.svg",
+    url: "https://airflow.apache.org/",
+  },
+  { name: "AWS", icon: "aws.svg", url: "https://aws.amazon.com/" },
+];
+
+function HeroTechStack() {
   return (
-    <div className="tech" aria-label="Technologies I work with">
-      {technologies.map((technology) => (
-        <a
-          className={`tech-badge ${technology.className}`}
-          href={technology.url}
-          key={technology.name}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`Learn about ${technology.name}`}
-          title={technology.name}
-        >
-          {technology.name === "React" && (
-            <svg viewBox="0 0 40 40" aria-hidden="true">
-              <circle cx="20" cy="20" r="2.5" />
-              <ellipse cx="20" cy="20" rx="17" ry="6.5" />
-              <ellipse cx="20" cy="20" rx="17" ry="6.5" transform="rotate(60 20 20)" />
-              <ellipse cx="20" cy="20" rx="17" ry="6.5" transform="rotate(120 20 20)" />
-            </svg>
-          )}
-          {technology.name === "TypeScript" && <span>TS</span>}
-          {technology.name === "JavaScript" && <span>JS</span>}
-          {technology.name === "Tailwind CSS" && (
-            <svg viewBox="0 0 40 40" aria-hidden="true">
-              <path d="M8 17c2.7-5.3 6.7-8 12-8 8 0 9 6 13 7-2.7 5.3-6.7 8-12 8-8 0-9-6-13-7Zm-3 11c2.7-5.3 6.7-8 12-8 8 0 9 6 13 7-2.7 5.3-6.7 8-12 8-8 0-9-6-13-7Z" />
-            </svg>
-          )}
-          {technology.name === "Node.js" && <span>JS</span>}
-          {technology.name === "Git" && (
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3v6m0 0 5 4m-5-4-5 4m5 0v7" />
-              <circle cx="12" cy="3" r="2" />
-              <circle cx="12" cy="21" r="2" />
-              <circle cx="7" cy="13" r="2" />
-              <circle cx="17" cy="13" r="2" />
-            </svg>
-          )}
-        </a>
-      ))}
+    <div
+      className="hero-tech-stack"
+      aria-label="Key data engineering technologies"
+    >
+      <p className="hero-tech-label">DATA ENGINEERING STACK</p>
+      <div className="hero-tech-items">
+        {technologies.map((technology) => (
+          <a
+            className="hero-tech-item"
+            href={technology.url}
+            key={technology.name}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Learn about ${technology.name}`}
+            title={technology.name}
+          >
+            <img
+              src={`/images/technology-icons/${technology.icon}`}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+            <span>{technology.name}</span>
+          </a>
+        ))}
+      </div>
     </div>
   );
 }
@@ -184,6 +209,8 @@ function CinematicPortrait({ portraits }) {
   );
 
   useEffect(() => {
+    if (portraits.length < 2) return undefined;
+
     const hero = imageRef.current?.closest(".hero");
     const portrait = imageRef.current;
     const canvas = canvasRef.current;
@@ -705,152 +732,25 @@ function CinematicPortrait({ portraits }) {
   }, [portraits]);
 
   return (
-    <>
-      <img
-        ref={imageRef}
-        className="person"
-        src={portraits[displayIndex].src}
-        alt={portraits[displayIndex].alt}
-        role={motionAllowed ? "button" : undefined}
-        tabIndex={motionAllowed ? 0 : undefined}
-        aria-label={
-          motionAllowed
-            ? `Portrait ${displayIndex + 1} of ${portraits.length}. Click to transform to the next portrait.`
-            : undefined
-        }
-        onClick={() => transitionRef.current?.()}
-        onKeyDown={(event) => {
-          if (motionAllowed && (event.key === "Enter" || event.key === " ")) {
-            event.preventDefault();
-            transitionRef.current?.();
-          }
-        }}
-      />
-      <canvas
-        ref={canvasRef}
-        className="portrait-effects-canvas"
-        aria-hidden="true"
-      />
-    </>
+    <img
+      className="person"
+      src={portraits[0].src}
+      alt={portraits[0].alt}
+    />
   );
-}
-
-function TouchCursor() {
-  const cursorRef = useRef(null);
-
-  useEffect(() => {
-    const cursor = cursorRef.current;
-    const hasFinePointer = window.matchMedia("(pointer: fine)").matches;
-    let lastScrollY = window.scrollY;
-    let hideTimeout;
-    let resetTimeout;
-    let animationFrame = 0;
-    let currentX = 0;
-    let currentY = 0;
-    let targetX = 0;
-    let targetY = 0;
-    let hasPosition = false;
-
-    const animatePosition = () => {
-      currentX += (targetX - currentX) * 0.2;
-      currentY += (targetY - currentY) * 0.2;
-      cursor.style.setProperty("--cursor-x", `${currentX}px`);
-      cursor.style.setProperty("--cursor-y", `${currentY}px`);
-
-      if (
-        Math.abs(targetX - currentX) > 0.5 ||
-        Math.abs(targetY - currentY) > 0.5
-      ) {
-        animationFrame = window.requestAnimationFrame(animatePosition);
-      } else {
-        currentX = targetX;
-        currentY = targetY;
-        cursor.style.setProperty("--cursor-x", `${currentX}px`);
-        cursor.style.setProperty("--cursor-y", `${currentY}px`);
-        animationFrame = 0;
-      }
-    };
-
-    const showCursor = (x, y, emoji, shouldHide = false) => {
-      targetX = x;
-      targetY = y;
-      if (!hasPosition) {
-        currentX = x;
-        currentY = y;
-        hasPosition = true;
-        cursor.style.setProperty("--cursor-x", `${x}px`);
-        cursor.style.setProperty("--cursor-y", `${y}px`);
-      } else if (!animationFrame) {
-        animationFrame = window.requestAnimationFrame(animatePosition);
-      }
-      cursor.textContent = emoji;
-      cursor.classList.add("visible");
-      window.clearTimeout(hideTimeout);
-      window.clearTimeout(resetTimeout);
-
-      if (shouldHide) {
-        hideTimeout = window.setTimeout(() => {
-          cursor.classList.remove("visible");
-        }, 1000);
-      } else {
-        resetTimeout = window.setTimeout(() => {
-          cursor.textContent = "TOUCH";
-        }, 650);
-      }
-    };
-
-    const handlePointerMove = (event) => {
-      if (event.pointerType === "touch") {
-        showCursor(event.clientX, event.clientY, "TOUCH", true);
-      } else if (hasFinePointer) {
-        showCursor(event.clientX, event.clientY, "TOUCH");
-      }
-    };
-
-    const handlePointerDown = (event) => {
-      showCursor(
-        event.clientX,
-        event.clientY,
-        "TOUCH",
-        event.pointerType === "touch",
-      );
-    };
-
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      if (currentScrollY === lastScrollY) return;
-
-      lastScrollY = currentScrollY;
-      showCursor(
-        hasPosition ? targetX : window.innerWidth / 2,
-        hasPosition ? targetY : window.innerHeight / 2,
-        "SCROLL",
-        !hasFinePointer,
-      );
-    };
-
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
-    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("pointerdown", handlePointerDown);
-      window.removeEventListener("scroll", handleScroll);
-      window.clearTimeout(hideTimeout);
-      window.clearTimeout(resetTimeout);
-      window.cancelAnimationFrame(animationFrame);
-    };
-  }, []);
-
-  return <div className="touch-cursor" ref={cursorRef} aria-hidden="true" />;
 }
 
 function App() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState(() =>
-    window.location.pathname.startsWith("/practices/") ? "projects" : "home",
+    isDocsRoute()
+      ? "docs"
+      : isExperienceRoute()
+        ? "experience"
+        : window.location.pathname.startsWith("/practices/")
+          ? "projects"
+          : "home",
   );
   const [showSystemIntro, setShowSystemIntro] = useState(shouldShowSystemIntro);
   const completeSystemIntro = useCallback(() => setShowSystemIntro(false), []);
@@ -887,7 +787,8 @@ function App() {
     window.addEventListener("scroll", updateHeader, { passive: true });
 
     const sections = navigation
-      .map((item) => document.getElementById(item.toLowerCase()))
+      .filter((item) => item.href.startsWith("#"))
+      .map((item) => document.getElementById(item.id))
       .filter(Boolean);
     let activeSectionFrame = 0;
     const updateActiveSection = () => {
@@ -895,6 +796,14 @@ function App() {
 
       activeSectionFrame = window.requestAnimationFrame(() => {
         activeSectionFrame = 0;
+        if (isDocsRoute()) {
+          setActiveSection("docs");
+          return;
+        }
+        if (isExperienceRoute()) {
+          setActiveSection("experience");
+          return;
+        }
         if (window.location.pathname.startsWith("/practices/")) {
           setActiveSection("projects");
           return;
@@ -912,14 +821,23 @@ function App() {
     };
     updateActiveSection();
     window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("portfolio:lenis-scroll", updateActiveSection);
 
     const updateActiveRoute = () => {
+      if (isDocsRoute()) {
+        setActiveSection("docs");
+        return;
+      }
+      if (isExperienceRoute()) {
+        setActiveSection("experience");
+        return;
+      }
       if (window.location.pathname.startsWith("/practices/")) {
         setActiveSection("projects");
         return;
       }
       const hashSection = window.location.hash.slice(1);
-      if (navigation.some((item) => item.toLowerCase() === hashSection)) {
+      if (navigation.some((item) => item.href === `#${hashSection}`)) {
         setActiveSection(hashSection);
       }
     };
@@ -937,6 +855,7 @@ function App() {
     return () => {
       window.removeEventListener("scroll", updateHeader);
       window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("portfolio:lenis-scroll", updateActiveSection);
       window.removeEventListener("portfolio:route-change", updateActiveRoute);
       window.removeEventListener("portfolio:practice-open", scrollToPracticeTop);
       window.removeEventListener("popstate", updateActiveRoute);
@@ -956,7 +875,7 @@ function App() {
       <header className={`header${scrolled ? " scrolled" : ""}`}>
         <a
           className="brand"
-          href="#home"
+          href={isStandalonePageRoute() ? "/#home" : "#home"}
           onClick={(event) => {
             setActiveSection("home");
             if (
@@ -972,8 +891,11 @@ function App() {
             }
           }}
         >
-          <img className="brand-logo" src="/images/logo-transparent.png" alt="" />
-          Atharva Deshmukh
+          <img
+            className="brand-logo"
+            src="/images/logo-transparent.png"
+            alt="Atharva Deshmukh"
+          />
         </a>
         <button
           className="menu"
@@ -987,18 +909,26 @@ function App() {
           className={open ? "nav show" : "nav"}
           aria-label="Main navigation"
         >
-          {navigation.map((item) => {
-            const id = item.toLowerCase();
+          {navigation.map(({ id, label, href }) => {
             return (
               <a
                 className={activeSection === id ? "active" : ""}
-                key={item}
-                href={`#${id}`}
+                key={id}
+                href={href}
                 aria-current={activeSection === id ? "location" : undefined}
                 onClick={(event) => {
                   setOpen(false);
                   setActiveSection(id);
                   if (
+                    isStandalonePageRoute() &&
+                    href.startsWith("#")
+                  ) {
+                    event.preventDefault();
+                    window.location.assign(`/${href}`);
+                    return;
+                  }
+                  if (
+                    href.startsWith("#") &&
                     id !== "projects" &&
                     window.location.pathname.startsWith("/practices/") &&
                     event.button === 0 &&
@@ -1023,7 +953,7 @@ function App() {
                   }
                 }}
               >
-                {item}
+                {label}
               </a>
             );
           })}
@@ -1041,26 +971,44 @@ function App() {
       </header>
 
       <main>
+        {isDocsRoute() ? (
+          <React.Suspense
+            fallback={
+              <div className="technology-load-fallback" role="status">
+                Loading official technology docs...
+              </div>
+            }
+          >
+            <TechnologyDocsPage />
+          </React.Suspense>
+        ) : isExperienceRoute() ? (
+          <React.Suspense
+            fallback={
+              <div className="technology-load-fallback" role="status">
+                Loading experience timeline...
+              </div>
+            }
+          >
+            <ExperiencePage />
+          </React.Suspense>
+        ) : (
+          <>
         <section className="hero" id="home">
           <div className="sky" />
           <div className="mountain m1" />
           <div className="mountain m2" />
           <div className="mountain m3" />
           <div className="hero-copy">
-            <div className="pill">
-              <i /> CURIOUS BY NATURE · BUILDER BY CHOICE
-            </div>
             <p className="hello">Hi, I'm</p>
             <h1>
               Atharva
               <br />
               <span>Deshmukh</span>
             </h1>
-            <h2>Software Developer</h2>
+            <h2>Data Engineer</h2>
             <p className="desc">
-              I turn complex challenges into thoughtful digital experiences
-              through intuitive design, reliable engineering, and seamless
-              delivery.
+              I build reliable data pipelines that transform raw information
+              into trusted, analytics-ready insights.
             </p>
             <div className="actions">
               <a
@@ -1086,7 +1034,7 @@ function App() {
                 <Download size={16} /> Download Resume
               </a>
             </div>
-            <TechBadges />
+            <HeroTechStack />
           </div>
           <div className="person-glow" />
           <CinematicPortrait portraits={portraitImages} />
@@ -1099,24 +1047,9 @@ function App() {
           </a>
         </section>
 
-        <section className="section" id="about">
-          <label>01 / ABOUT ME</label>
-          <div className="heading">
-            <h2>
-              Crafting digital
-              <br />
-              <span>experiences.</span>
-            </h2>
-            <p>
-              I’m drawn to the moment a complex problem becomes simple to use.
-              I listen, ask better questions, and turn uncertainty into
-              considered digital experiences—built with care, made to last, and
-              grounded in what people actually need.
-            </p>
-          </div>
-        </section>
+        <AboutPage />
 
-        <DeferredTechnologyGlobe />
+        <DeferredSkillsSection />
 
         <SelectedWorkSection />
 
@@ -1156,16 +1089,22 @@ function App() {
             </a>
           </div>
         </section>
+          </>
+        )}
       </main>
       <footer>
-        <a className="brand" href="#home">
+        <a
+          className="brand"
+          href={isStandalonePageRoute() ? "/#home" : "#home"}
+        >
           <img className="brand-logo" src="/images/logo-transparent.png" alt="" />
           Atharva Deshmukh
         </a>
         <span>Designed with intention · © {new Date().getFullYear()}</span>
-        <a href="#home">Back to top ↑</a>
+        <a href={isStandalonePageRoute() ? "/#home" : "#home"}>
+          Back to top ↑
+        </a>
       </footer>
-      <TouchCursor />
     </>
   );
 }

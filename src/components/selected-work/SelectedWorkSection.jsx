@@ -1,23 +1,29 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowRight,
   ArrowUpRight,
   Github,
-  Globe,
-  MoveUpRight,
   X,
 } from "lucide-react";
 import { practices } from "../../data/practices.js";
 import "./selected-work.css";
 
+const selectedWorkPractices = practices.filter(
+  (practice) => practice.id === "data-engineering",
+);
+
 function getPageFromLocation() {
-  const match = window.location.pathname.match(/^\/practices\/([^/]+)\/?$/);
+  const match = window.location.pathname.match(
+    /^\/practices\/([^/]+)(?:\/projects\/([^/]+))?\/?$/,
+  );
   if (!match) return { type: "practices" };
 
   const practice = practices.find((item) => item.id === match[1]);
   if (!practice) return { type: "practices" };
 
-  const projectId = new URLSearchParams(window.location.search).get("project");
+  const projectId =
+    match[2] ?? new URLSearchParams(window.location.search).get("project");
   const selectedProject = practice.projects.find(
     (project) => project.id === projectId,
   );
@@ -28,34 +34,17 @@ function practiceHref(practice) {
   return `/practices/${practice.id}`;
 }
 
-function PracticeCard({ practice, onNavigate }) {
-  const Icon = practice.icon;
+function ProjectsLink({ practice, onNavigate }) {
   const href = practiceHref(practice);
 
   return (
     <a
-      className="work-domain-card"
+      className="projects-heading-link"
       href={href}
       onClick={(event) => onNavigate(event, href)}
+      aria-label="View all projects"
     >
-      <span className="work-domain-card-top">
-        <span>{practice.number} / PRACTICE</span>
-        <ArrowUpRight size={17} aria-hidden="true" />
-      </span>
-      <span className="work-domain-icon">
-        <Icon size={24} strokeWidth={1.5} aria-hidden="true" />
-      </span>
-      <strong>{practice.name}</strong>
-      <span className="work-domain-description">{practice.description}</span>
-      <span className="work-domain-card-footer">
-        <span className="work-domain-count">
-          {practice.projects.length}{" "}
-          {practice.projects.length === 1 ? "PROJECT" : "PROJECTS"}
-        </span>
-        <span className="work-domain-explore">
-          Explore projects <MoveUpRight size={14} aria-hidden="true" />
-        </span>
-      </span>
+      <ArrowUpRight size={22} aria-hidden="true" />
     </a>
   );
 }
@@ -92,16 +81,11 @@ function ProjectCard({ practice, project, index, onOpen }) {
           </span>
         </span>
       </button>
-      <div className="work-project-links" aria-label={`${project.name} links`}>
+      <div className="work-project-links">
         <ResourceIconLink
           href={project.repositoryUrl}
           label="GitHub repository"
           Icon={Github}
-        />
-        <ResourceIconLink
-          href={project.liveUrl}
-          label="Live demo"
-          Icon={Globe}
         />
       </div>
     </article>
@@ -187,7 +171,7 @@ function ProjectDetailsModal({ practice, project, onClose }) {
     };
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div
       className="project-dialog-backdrop"
       onMouseDown={(event) => {
@@ -213,42 +197,64 @@ function ProjectDetailsModal({ practice, project, onClose }) {
           <span className="dialog-visual-index">
             {practice.number} / {project.type}
           </span>
-          <span className="dialog-visual-domain">{practice.name}</span>
         </div>
 
         <div className="project-dialog-content">
           <div className="project-dialog-topline">
-            <span>{practice.name} / {project.type}</span>
-            <button
-              className="project-dialog-close"
-              type="button"
-              aria-label="Close project details"
-              onClick={onClose}
-              ref={closeButtonRef}
-            >
-              <X size={19} aria-hidden="true" />
-            </button>
+            <span>{project.type}</span>
+            <div className="project-dialog-actions">
+              <button
+                className="project-dialog-close"
+                type="button"
+                aria-label="Close project details"
+                onClick={onClose}
+                ref={closeButtonRef}
+              >
+                <X size={19} aria-hidden="true" />
+              </button>
+            </div>
           </div>
           <h3 id="project-dialog-title">{project.name}</h3>
           <p className="project-dialog-summary" id="project-dialog-description">
             {project.summary}
           </p>
 
-          <div className="project-detail-links" aria-label="Project links">
+          {project.features?.length > 0 && (
+            <section className="project-dialog-section">
+              <span>KEY FEATURES</span>
+              <ul className="project-modal-features">
+                {project.features.map((feature) => (
+                  <li key={feature}>{feature}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {project.workflow?.length > 0 && (
+            <section className="project-dialog-section">
+              <span>WORKFLOW</span>
+              <ol className="project-modal-workflow">
+                {project.workflow.map((step, index) => (
+                  <li key={`${step}-${index}`}>
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          <div className="project-dialog-footer">
             <ResourceIconLink
               href={project.repositoryUrl}
               label="GitHub repository"
               Icon={Github}
             />
-            <ResourceIconLink
-              href={project.liveUrl}
-              label="Live demo"
-              Icon={Globe}
-            />
           </div>
         </div>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -256,11 +262,10 @@ function PracticePage({ practice, onOpen }) {
   return (
     <div className="work-detail-page" key={practice.id}>
       <div className="work-detail-heading">
-        <h3 id="selected-work-title">{practice.name} Projects</h3>
-        <p>{practice.description}</p>
+        <h3 id="selected-work-title">Projects</h3>
       </div>
       {practice.projects.length > 0 ? (
-        <div className="work-project-grid" aria-label={`${practice.name} projects`}>
+        <div className="work-project-grid" aria-label="All projects">
           {practice.projects.map((project, index) => (
             <ProjectCard
               key={project.id}
@@ -283,18 +288,10 @@ function PracticePage({ practice, onOpen }) {
 export default function SelectedWorkSection() {
   const sectionRef = useRef(null);
   const [page, setPage] = useState(getPageFromLocation);
-  const pageRef = useRef(page);
-  const [closingProject, setClosingProject] = useState(null);
-  const closeTimerRef = useRef(0);
-  pageRef.current = page;
+  const selectedPractice =
+    page.type === "practice" ? page.practice : undefined;
 
-  const scrollToSection = useCallback(() => {
-    window.requestAnimationFrame(() => {
-      sectionRef.current?.scrollIntoView({ block: "start" });
-    });
-  }, []);
-
-  const onPracticeNavigate = useCallback(
+  const onNavigate = useCallback(
     (event, href) => {
       if (
         event.defaultPrevented ||
@@ -315,33 +312,30 @@ export default function SelectedWorkSection() {
     [],
   );
 
-  const openProject = useCallback((project) => {
-    window.clearTimeout(closeTimerRef.current);
-    setClosingProject(null);
+  const openProject = useCallback((practice, project) => {
     const url = new URL(window.location.href);
+    url.pathname = practiceHref(practice);
     url.searchParams.set("project", project.id);
     window.history.pushState({ projectModal: true }, "", url);
     setPage(getPageFromLocation());
   }, []);
 
-  const finishClose = useCallback(() => {
-    setClosingProject(null);
+  const closeProject = useCallback((practice) => {
+    if (window.history.state?.projectModal) {
+      window.history.back();
+      return;
+    }
+
     const url = new URL(window.location.href);
+    url.pathname = practiceHref(practice);
     url.searchParams.delete("project");
     window.history.replaceState({}, "", url);
     setPage(getPageFromLocation());
   }, []);
 
-  const closeProject = useCallback(() => {
-    const currentProject = getPageFromLocation().selectedProject;
-    if (!currentProject) return;
-    if (window.history.state?.projectModal) {
-      window.history.back();
-      return;
-    }
-    setClosingProject(currentProject);
-    closeTimerRef.current = window.setTimeout(finishClose, 160);
-  }, [finishClose]);
+  const onCloseProject = useCallback(() => {
+    if (selectedPractice) closeProject(selectedPractice);
+  }, [closeProject, selectedPractice]);
 
   useEffect(() => {
     const isPracticeRoute = window.location.pathname.startsWith("/practices/");
@@ -355,31 +349,11 @@ export default function SelectedWorkSection() {
     }
     return () => {
       document.body.classList.remove("practice-route-active");
-      window.clearTimeout(closeTimerRef.current);
     };
   }, [page.type, page.practice?.id]);
 
   useEffect(() => {
-    const updatePage = () => {
-      window.clearTimeout(closeTimerRef.current);
-      const nextPage = getPageFromLocation();
-      const currentPage = pageRef.current;
-      if (
-        currentPage.selectedProject &&
-        nextPage.type === "practice" &&
-        nextPage.practice.id === currentPage.practice.id &&
-        !nextPage.selectedProject
-      ) {
-        setClosingProject(currentPage.selectedProject);
-        closeTimerRef.current = window.setTimeout(() => {
-          setClosingProject(null);
-          setPage(nextPage);
-        }, 160);
-      } else {
-        setClosingProject(null);
-        setPage(nextPage);
-      }
-    };
+    const updatePage = () => setPage(getPageFromLocation());
     const showPractices = () => {
       window.history.pushState({ practiceList: true }, "", "/#projects");
       setPage({ type: "practices" });
@@ -393,9 +367,6 @@ export default function SelectedWorkSection() {
     };
   }, []);
 
-  const selectedPractice =
-    page.type === "practice" ? page.practice : undefined;
-
   return (
     <section
       className="section selected-work-universe"
@@ -405,50 +376,32 @@ export default function SelectedWorkSection() {
     >
       <div className="selected-work-inner">
         {page.type === "practices" ? (
-          <>
-            <header className="selected-work-heading">
-              <label>03 / SELECTED WORK</label>
-              <div className="selected-work-heading-row">
-                <h2 id="selected-work-title">
-                  Work shaped
-                  <br />
-                  <span>with intent.</span>
-                </h2>
-                <p>
-                  Explore four engineering practices, then open a project for
-                  its concept, workflow, and implementation focus.
-                </p>
-              </div>
-            </header>
-            <div className="work-domain-grid" aria-label="Explore work by practice">
-              {practices.map((practice) => (
-                <PracticeCard
+          <header className="selected-work-heading selected-work-heading-simple">
+            <label>03 / SELECTED WORK</label>
+            <div className="projects-heading-row">
+              <h2 id="selected-work-title">Projects</h2>
+              {selectedWorkPractices.map((practice) => (
+                <ProjectsLink
                   key={practice.id}
                   practice={practice}
-                  onNavigate={onPracticeNavigate}
+                  onNavigate={onNavigate}
                 />
               ))}
             </div>
-          </>
-        ) : (
-          selectedPractice && (
-            <PracticePage
-              practice={selectedPractice}
-              onOpen={openProject}
-            />
-          )
-        )}
+          </header>
+        ) : page.type === "practice" && selectedPractice ? (
+          <PracticePage
+            practice={selectedPractice}
+            onOpen={(project) => openProject(selectedPractice, project)}
+          />
+        ) : null}
       </div>
       {selectedPractice && page.selectedProject && (
-        <div
-          className={`project-dialog-layer${closingProject ? " is-closing" : ""}`}
-        >
-          <ProjectDetailsModal
-            practice={selectedPractice}
-            project={page.selectedProject}
-            onClose={closeProject}
-          />
-        </div>
+        <ProjectDetailsModal
+          practice={selectedPractice}
+          project={page.selectedProject}
+          onClose={onCloseProject}
+        />
       )}
     </section>
   );

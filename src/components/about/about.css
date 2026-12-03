@@ -1,0 +1,238 @@
+.about-page {
+  padding: 115px clamp(24px, 9vw, 140px) 90px;
+  scroll-margin-top: 78px;
+  background:
+    radial-gradient(ellipse at 82% 4%, #4a64b51a, transparent 34%),
+    linear-gradient(180deg, #080f1b, #0a1321 55%, #080f1b);
+}
+
+.about-page-inner {
+  width: min(100%, 1120px);
+  margin: 0 auto;
+}
+
+.about-hero {
+  max-width: 930px;
+  padding-bottom: 60px;
+  border-bottom: 1px solid #ffffff1a;
+}
+
+.about-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 22px;
+  color: #82b8ff;
+  font: 500 9px / 1.5 "Poppins", sans-serif;
+  letter-spacing: 1.5px;
+}
+
+.about-eyebrow span + span::before {
+  margin-right: 10px;
+  color: #60728d;
+  content: "/";
+}
+
+.about-hero h1 {
+  margin: 0;
+  color: #f3f6ff;
+  font: 700 clamp(46px, 6.2vw, 76px) / 1.08 "Poppins", sans-serif;
+  letter-spacing: -3.1px;
+}
+
+.about-hero h1 span {
+  display: block;
+  background: linear-gradient(100deg, #bba8ff, #78b9ff 72%, #63e3e1);
+  color: transparent;
+  background-clip: text;
+}
+
+.about-intro {
+  max-width: 680px;
+  margin: 22px 0 0;
+  color: #aab8cc;
+  font: 400 12px / 1.9 "Poppins", sans-serif;
+}
+
+.about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 22px;
+  margin-top: 26px;
+}
+
+.about-primary-link {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 16px;
+  border: 1px solid #4d9dff75;
+  border-radius: 9px;
+  background: linear-gradient(110deg, #168bff, #356bff);
+  box-shadow: 0 7px 22px #187fff29;
+  color: #fff;
+  font: 500 10px / 1.4 "Poppins", sans-serif;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.about-primary-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px #187fff42;
+}
+
+.about-secondary-link {
+  color: #b7c8df;
+  font: 500 10px / 1.5 "Poppins", sans-serif;
+  transition: color 180ms ease;
+}
+
+.about-secondary-link:hover {
+  color: #7fc1ff;
+}
+
+.about-focus {
+  padding-top: 42px;
+}
+
+.about-focus-heading {
+  margin-bottom: 24px;
+}
+
+.about-section-kicker {
+  margin: 0 0 10px;
+  color: #78b8ff;
+  font: 500 8px / 1.5 "Poppins", sans-serif;
+  letter-spacing: 1.5px;
+}
+
+.about-focus-heading h2 {
+  margin: 0;
+  color: #eff4fc;
+  font: 600 clamp(23px, 3vw, 32px) / 1.25 "Poppins", sans-serif;
+  letter-spacing: -0.8px;
+}
+
+.about-focus-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.about-focus-item {
+  position: relative;
+  min-height: 184px;
+  overflow: hidden;
+  padding: 20px 20px 19px;
+  border: 1px solid #ffffff17;
+  border-radius: 13px;
+  background:
+    radial-gradient(ellipse at 100% 0%, #4364a414, transparent 52%),
+    linear-gradient(145deg, #101c2a, #0b1420);
+  transition:
+    transform 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.about-focus-item:hover {
+  transform: translateY(-4px);
+  border-color: #75b8ff65;
+  box-shadow: 0 14px 32px #02071138;
+}
+
+.about-focus-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.about-focus-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid #458bd34d;
+  border-radius: 11px;
+  background: #1a3150;
+  color: #84c5ff;
+}
+
+.about-focus-item:nth-child(2) .about-focus-icon {
+  border-color: #9d7bea4a;
+  background: #2a2542;
+  color: #c5aaff;
+}
+
+.about-focus-item:nth-child(3) .about-focus-icon {
+  border-color: #52d3b04a;
+  background: #1a3534;
+  color: #7ce0cb;
+}
+
+.about-focus-number {
+  color: #6f8cab;
+  font: 500 8px / 1.4 "Poppins", sans-serif;
+  letter-spacing: 0.8px;
+}
+
+.about-focus-item h3 {
+  margin: 21px 0 7px;
+  color: #e7edf7;
+  font: 500 13px / 1.5 "Poppins", sans-serif;
+}
+
+.about-focus-item p {
+  max-width: 260px;
+  margin: 0;
+  color: #9cabc0;
+  font: 400 10px / 1.8 "Poppins", sans-serif;
+}
+
+@media (max-width: 820px) {
+  .about-page {
+    padding: 76px 22px 65px;
+  }
+
+  .about-hero {
+    padding-bottom: 42px;
+  }
+
+  .about-hero h1 {
+    font-size: clamp(42px, 10vw, 60px);
+    letter-spacing: -2.2px;
+  }
+
+  .about-intro {
+    font-size: 11px;
+  }
+
+  .about-focus {
+    padding-top: 34px;
+  }
+}
+
+@media (max-width: 560px) {
+  .about-page {
+    padding-inline: 18px;
+  }
+
+  .about-focus-list {
+    grid-template-columns: 1fr;
+  }
+
+  .about-focus-item {
+    min-height: 165px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-primary-link,
+  .about-focus-item {
+    transition: none;
+  }
+}
