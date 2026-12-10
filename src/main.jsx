@@ -3,8 +3,14 @@ import { createRoot } from "react-dom/client";
 import {
   ArrowDown,
   ArrowRight,
+  Code2,
+  Database,
   Download,
   Menu,
+  Moon,
+  Settings,
+  Sun,
+  Trophy,
   X,
 } from "lucide-react";
 import Lenis from "lenis";
@@ -14,6 +20,7 @@ import "./navigation-responsive.css";
 import "./hero-background.css";
 import "./technology-globe-loader.css";
 import "./components/contact/contact-social.css";
+import "./day-mode.css";
 import SelectedWorkSection from "./components/selected-work/SelectedWorkSection.jsx";
 import SystemIntro from "./components/system-intro/SystemIntro.jsx";
 import AboutPage from "./components/about/AboutPage.jsx";
@@ -24,16 +31,44 @@ const contactLinks = {
   linkedin: "https://www.linkedin.com/in/atharva-deshmukh-9b61b325b/",
 };
 
+const themeStorageKey = "portfolio-theme-v2";
+const pageLoadingStorageKey = "portfolio-page-loading";
+
+function getInitialTheme() {
+  let theme = "night";
+  try {
+    const storedTheme = window.localStorage.getItem(themeStorageKey);
+    if (storedTheme === "day" || storedTheme === "night") {
+      theme = storedTheme;
+    }
+  } catch (error) {
+    if (error instanceof DOMException) {
+      console.warn("Theme preference could not be loaded.", error);
+    } else {
+      throw error;
+    }
+  }
+  document.documentElement.dataset.theme = theme;
+  return theme;
+}
+
 const portraitImages = [
   { src: "/images/atharva0.png", alt: "Atharva standing with a relaxed smile" },
 ];
 
 function shouldShowSystemIntro() {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return false;
-  }
-
   try {
+    const isPageNavigation =
+      window.sessionStorage.getItem(pageLoadingStorageKey) === "true";
+    if (isPageNavigation) {
+      window.sessionStorage.removeItem(pageLoadingStorageKey);
+      return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return false;
+    }
+
     if (window.sessionStorage.getItem("portfolio-system-intro-seen")) {
       return false;
     }
@@ -173,6 +208,13 @@ const technologies = [
   { name: "AWS", icon: "aws.svg", url: "https://aws.amazon.com/" },
 ];
 
+const heroMetrics = [
+  { value: "10+", label: "Use Cases", Icon: Code2 },
+  { value: "5+", label: "Projects", Icon: Database },
+  { value: "2.6", label: "Years of Experience", Icon: Settings },
+  { value: "100+", label: "DSA / SQL Solved", Icon: Trophy },
+];
+
 function HeroTechStack() {
   return (
     <div
@@ -201,6 +243,15 @@ function HeroTechStack() {
           </a>
         ))}
       </div>
+      <ul className="hero-metrics" aria-label="Portfolio highlights">
+        {heroMetrics.map(({ value, label, Icon }) => (
+          <li className="hero-metric" key={label}>
+            <Icon size={17} aria-hidden="true" />
+            <strong>{value}</strong>
+            <span>{label}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -749,6 +800,8 @@ function CinematicPortrait({ portraits }) {
 function App() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const cursorRef = useRef(null);
+  const [theme, setTheme] = useState(getInitialTheme);
   const [activeSection, setActiveSection] = useState(() =>
     isDocsRoute()
       ? "docs"
@@ -761,6 +814,111 @@ function App() {
             : "home",
   );
   const [showSystemIntro, setShowSystemIntro] = useState(shouldShowSystemIntro);
+
+  useEffect(() => {
+    const markPageNavigation = () => {
+      try {
+        window.sessionStorage.setItem(pageLoadingStorageKey, "true");
+      } catch (error) {
+        if (error instanceof DOMException) {
+          console.warn("Page loading state could not be saved.", error);
+        } else {
+          throw error;
+        }
+      }
+    };
+
+    window.addEventListener("beforeunload", markPageNavigation);
+    return () => {
+      window.removeEventListener("beforeunload", markPageNavigation);
+    };
+  }, []);
+
+  useEffect(() => {
+    const cursor = cursorRef.current;
+    if (
+      !cursor ||
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return undefined;
+    }
+
+    const root = document.documentElement;
+    root.classList.add("has-custom-cursor");
+    let animationFrame = 0;
+    let cursorX = 0;
+    let cursorY = 0;
+
+    const positionCursor = () => {
+      cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
+      animationFrame = 0;
+    };
+    const updateCursor = (event) => {
+      cursorX = event.clientX;
+      cursorY = event.clientY;
+      if (!animationFrame) {
+        animationFrame = window.requestAnimationFrame(positionCursor);
+      }
+
+      const target =
+        event.target instanceof Element
+          ? event.target.closest(
+              "a, button, input, textarea, select, summary, [role='button'], [tabindex]:not([tabindex='-1'])",
+            )
+          : null;
+      cursor.classList.add("is-visible");
+      cursor.classList.toggle("is-interactive", Boolean(target));
+    };
+    const hideCursor = () => cursor.classList.remove("is-visible");
+
+    window.addEventListener("pointermove", updateCursor, { passive: true });
+    window.addEventListener("pointerleave", hideCursor);
+
+    return () => {
+      window.cancelAnimationFrame(animationFrame);
+      window.removeEventListener("pointermove", updateCursor);
+      window.removeEventListener("pointerleave", hideCursor);
+      root.classList.remove("has-custom-cursor");
+      cursor.classList.remove("is-visible", "is-interactive");
+    };
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    let scrollbarTimeout = 0;
+    const showScrollbar = () => {
+      root.classList.add("is-scrolling");
+      window.clearTimeout(scrollbarTimeout);
+      scrollbarTimeout = window.setTimeout(() => {
+        root.classList.remove("is-scrolling");
+      }, 700);
+    };
+
+    window.addEventListener("scroll", showScrollbar, { passive: true });
+    return () => {
+      window.clearTimeout(scrollbarTimeout);
+      window.removeEventListener("scroll", showScrollbar);
+      root.classList.remove("is-scrolling");
+    };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    themeColor?.setAttribute(
+      "content",
+      theme === "day" ? "#f4f8fc" : "#070d17",
+    );
+    try {
+      window.localStorage.setItem(themeStorageKey, theme);
+    } catch (error) {
+      if (error instanceof DOMException) {
+        console.warn("Theme preference could not be saved.", error);
+      } else {
+        throw error;
+      }
+    }
+  }, [theme]);
   const completeSystemIntro = useCallback(() => {
     setShowSystemIntro(false);
 
@@ -927,6 +1085,7 @@ function App() {
 
   return (
     <>
+      <span className="custom-cursor" ref={cursorRef} aria-hidden="true" />
       {showSystemIntro && (
         <SystemIntro
           onComplete={completeSystemIntro}
@@ -1018,16 +1177,39 @@ function App() {
             );
           })}
         </nav>
-        <a
-          className="connect connect-btn"
-          href={contactLinks.email}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Let's Connect by email"
-        >
-          <span className="connect-label">Let's Connect</span>
-          <ArrowRight className="arrow" size={16} aria-hidden="true" />
-        </a>
+        <div className="header-actions">
+          <a
+            className="connect connect-btn"
+            href={contactLinks.email}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Let's Connect by email"
+          >
+            <span className="connect-label">Let's Connect</span>
+            <ArrowRight className="arrow" size={16} aria-hidden="true" />
+          </a>
+          <button
+            className="theme-toggle"
+            type="button"
+            onClick={() =>
+              setTheme((currentTheme) =>
+                currentTheme === "day" ? "night" : "day",
+              )
+            }
+            aria-label={`Switch to ${theme === "day" ? "night" : "day"} mode`}
+            aria-pressed={theme === "night"}
+            title={`Switch to ${theme === "day" ? "night" : "day"} mode`}
+            data-theme={theme}
+          >
+            <span className="theme-toggle-track" aria-hidden="true">
+              <Sun className="theme-toggle-sun" />
+              <Moon className="theme-toggle-moon" />
+              <span className="theme-toggle-thumb">
+                {theme === "day" ? <Sun /> : <Moon />}
+              </span>
+            </span>
+          </button>
+        </div>
       </header>
 
       <main>
@@ -1108,6 +1290,9 @@ function App() {
           </div>
           <div className="person-glow" />
           <CinematicPortrait portraits={portraitImages} />
+          <div className="hero-signature" aria-hidden="true">
+            Atharva <span>Deshmukh</span>
+          </div>
           <a className="scroll" href="#about" aria-label="Scroll to the About section">
             <span className="scroll-mouse" aria-hidden="true">
               <i />

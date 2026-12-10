@@ -143,6 +143,26 @@ header .connect-btn:focus-visible {
   outline: none;
 }
 
+.hero-signature {
+  position: absolute;
+  z-index: 7;
+  right: clamp(115px, 14vw, 190px);
+  bottom: clamp(55px, 10vh, 105px);
+  color: #edf4ff;
+  font: italic 500 24px / 1.1 "Segoe Script", "Brush Script MT", cursive;
+  letter-spacing: -0.5px;
+  text-shadow: 0 2px 12px #080e17c7;
+  white-space: nowrap;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+
+.hero-signature span {
+  margin-left: 3px;
+  font-size: 0.72em;
+  opacity: 0.9;
+}
+
 .header {
   transition:
     background-color 250ms ease,
@@ -211,6 +231,54 @@ header .connect-btn:focus-visible {
   position: relative;
   z-index: 6;
   margin-top: 20px;
+}
+
+.hero-metrics {
+  display: grid;
+  max-width: 560px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 28px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid #ffffff25;
+  list-style: none;
+}
+
+.hero-metric {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0 16px;
+  border-right: 1px solid #ffffff25;
+  font-family: "Poppins", sans-serif;
+}
+
+.hero-metric:first-child {
+  padding-left: 0;
+}
+
+.hero-metric:last-child {
+  padding-right: 0;
+  border-right: 0;
+}
+
+.hero-metric svg {
+  width: 21px;
+  height: 21px;
+  color: #c18bff;
+}
+
+.hero-metric strong {
+  color: #f5f7fb;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.hero-metric span {
+  color: #cbd6e5;
+  font-size: 10px;
+  line-height: 1.45;
 }
 
 .hero-tech-label {
@@ -471,6 +539,29 @@ header .connect-btn:focus-visible {
   }
 }
 
+@media (max-width: 1000px) {
+  .hero-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 14px;
+    margin-top: 22px;
+  }
+
+  .hero-metric {
+    padding: 0 14px 0 0;
+  }
+
+  .hero-metric:nth-child(even) {
+    padding-right: 0;
+    padding-left: 14px;
+    border-right: 0;
+  }
+
+  .hero-metric:nth-child(n + 3) {
+    padding-top: 13px;
+    border-top: 1px solid #ffffff25;
+  }
+}
+
 @media (min-width: 761px) and (max-width: 850px) {
   .hero {
     height: auto;
@@ -521,7 +612,6 @@ header .connect-btn:focus-visible {
   }
 
   .header .connect {
-    order: 2;
     flex: 0 0 auto;
     margin-left: 0;
   }
@@ -588,8 +678,32 @@ header .connect-btn:focus-visible {
   .person {
     height: 36%;
     max-width: 65%;
-    right: 5%;
+    right: -8%;
     bottom: 0;
+  }
+
+  .hero-signature {
+    right: 5%;
+    bottom: 6%;
+    font-size: clamp(17px, 5vw, 21px);
+  }
+
+  .hero-metrics {
+    max-width: 52%;
+    margin-top: 18px;
+  }
+
+  .hero-metric svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .hero-metric strong {
+    font-size: 22px;
+  }
+
+  .hero-metric span {
+    font-size: 10px;
   }
 
   .scroll {
@@ -619,12 +733,6 @@ header .connect-btn:focus-visible {
     flex-basis: 52px;
   }
 
-  .header .connect {
-    gap: 4px;
-    padding: 8px 7px;
-    font-size: 9px;
-  }
-
   header .connect-btn {
     width: 36px;
     height: 36px;
@@ -651,6 +759,18 @@ header .connect-btn:focus-visible {
   .person {
     height: 34%;
     max-width: 62%;
+  }
+}
+
+@media (max-width: 400px) {
+  .hero-metrics {
+    max-width: 64%;
+  }
+
+  .person {
+    height: 30%;
+    max-width: 62%;
+    right: -16%;
   }
 }
 
