@@ -4,9 +4,6 @@ import {
   ArrowDown,
   ArrowRight,
   Download,
-  Github,
-  Linkedin,
-  Mail,
   Menu,
   X,
 } from "lucide-react";
@@ -16,6 +13,7 @@ import "./style.css";
 import "./navigation-responsive.css";
 import "./hero-background.css";
 import "./technology-globe-loader.css";
+import "./components/contact/contact-social.css";
 import SelectedWorkSection from "./components/selected-work/SelectedWorkSection.jsx";
 import SystemIntro from "./components/system-intro/SystemIntro.jsx";
 import AboutPage from "./components/about/AboutPage.jsx";
@@ -55,6 +53,9 @@ const SkillsSection = React.lazy(() =>
 );
 const TechnologyDocsPage = React.lazy(() =>
   import("./components/technology-docs/TechnologyDocsPage.jsx"),
+);
+const UseCasesPage = React.lazy(() =>
+  import("./components/use-cases/UseCasesPage.jsx"),
 );
 const ExperiencePage = React.lazy(() =>
   import("./components/experience/ExperiencePage.jsx"),
@@ -129,6 +130,7 @@ const navigation = [
   { id: "about", label: "About", href: "#about" },
   { id: "experience", label: "Experience", href: "/experience" },
   { id: "skills", label: "Skills", href: "#skills" },
+  { id: "use-cases", label: "Use Cases", href: "/use-cases" },
   { id: "docs", label: "Docs", href: "/docs" },
   { id: "projects", label: "Projects", href: "#projects" },
   { id: "contact", label: "Contact", href: "#contact" },
@@ -142,8 +144,12 @@ function isExperienceRoute() {
   return /^\/experience\/?$/.test(window.location.pathname);
 }
 
+function isUseCasesRoute() {
+  return /^\/use-cases\/?$/.test(window.location.pathname);
+}
+
 function isStandalonePageRoute() {
-  return isDocsRoute() || isExperienceRoute();
+  return isDocsRoute() || isExperienceRoute() || isUseCasesRoute();
 }
 
 const technologies = [
@@ -748,14 +754,38 @@ function App() {
       ? "docs"
       : isExperienceRoute()
         ? "experience"
-        : window.location.pathname.startsWith("/practices/")
-          ? "projects"
-          : "home",
+        : isUseCasesRoute()
+          ? "use-cases"
+          : window.location.pathname.startsWith("/practices/")
+            ? "projects"
+            : "home",
   );
   const [showSystemIntro, setShowSystemIntro] = useState(shouldShowSystemIntro);
-  const completeSystemIntro = useCallback(() => setShowSystemIntro(false), []);
+  const completeSystemIntro = useCallback(() => {
+    setShowSystemIntro(false);
+
+    if (
+      window.location.pathname === "/" &&
+      window.location.hash === ""
+    ) {
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      });
+    }
+  }, []);
 
   useEffect(() => {
+    const previousScrollRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+
+    const isCleanRootVisit =
+      window.location.pathname === "/" &&
+      window.location.hash === "";
+
+    if (isCleanRootVisit) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+
     const motionPreference = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     );
@@ -782,6 +812,25 @@ function App() {
     };
     updateSmoothScroll();
     motionPreference.addEventListener("change", updateSmoothScroll);
+
+    let initialPositionFrame = 0;
+    if (isCleanRootVisit) {
+      initialPositionFrame = window.requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      });
+    }
+
+    let initialHashFrame = 0;
+    const initialHash = window.location.hash.slice(1);
+    if (!isCleanRootVisit && initialHash) {
+      initialHashFrame = window.requestAnimationFrame(() => {
+        const target = document.getElementById(initialHash);
+        if (!target) return;
+
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+      });
+    }
+
     const updateHeader = () => setScrolled(window.scrollY > 24);
     updateHeader();
     window.addEventListener("scroll", updateHeader, { passive: true });
@@ -802,6 +851,10 @@ function App() {
         }
         if (isExperienceRoute()) {
           setActiveSection("experience");
+          return;
+        }
+        if (isUseCasesRoute()) {
+          setActiveSection("use-cases");
           return;
         }
         if (window.location.pathname.startsWith("/practices/")) {
@@ -832,6 +885,10 @@ function App() {
         setActiveSection("experience");
         return;
       }
+      if (isUseCasesRoute()) {
+        setActiveSection("use-cases");
+        return;
+      }
       if (window.location.pathname.startsWith("/practices/")) {
         setActiveSection("projects");
         return;
@@ -853,6 +910,9 @@ function App() {
     window.addEventListener("popstate", updateActiveRoute);
 
     return () => {
+      window.cancelAnimationFrame(initialPositionFrame);
+      window.cancelAnimationFrame(initialHashFrame);
+      window.history.scrollRestoration = previousScrollRestoration;
       window.removeEventListener("scroll", updateHeader);
       window.removeEventListener("scroll", updateActiveSection);
       window.removeEventListener("portfolio:lenis-scroll", updateActiveSection);
@@ -971,7 +1031,17 @@ function App() {
       </header>
 
       <main>
-        {isDocsRoute() ? (
+        {isUseCasesRoute() ? (
+          <React.Suspense
+            fallback={
+              <div className="technology-load-fallback" role="status">
+                Loading use cases...
+              </div>
+            }
+          >
+            <UseCasesPage />
+          </React.Suspense>
+        ) : isDocsRoute() ? (
           <React.Suspense
             fallback={
               <div className="technology-load-fallback" role="status">
@@ -1074,10 +1144,24 @@ function App() {
           </a>
           <div className="social">
             <a href={contactLinks.github} aria-label="GitHub" target="_blank" rel="noreferrer">
-              <Github />
+              <img
+                className="social-icon social-icon--github"
+                src="/images/social-icons/github.svg"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+              />
             </a>
             <a href={contactLinks.linkedin} aria-label="LinkedIn" target="_blank" rel="noreferrer">
-              <Linkedin />
+              <img
+                className="social-icon"
+                src="/images/social-icons/linkedin.svg"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+              />
             </a>
             <a
               href={contactLinks.email}
@@ -1085,7 +1169,14 @@ function App() {
               target="_blank"
               rel="noreferrer"
             >
-              <Mail />
+              <img
+                className="social-icon social-icon--gmail"
+                src="/images/social-icons/gmail.svg"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+              />
             </a>
           </div>
         </section>

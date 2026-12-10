@@ -342,10 +342,6 @@ export default function SelectedWorkSection() {
     document.body.classList.toggle("practice-route-active", isPracticeRoute);
     if (isPracticeRoute) {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    } else {
-      window.requestAnimationFrame(() => {
-        sectionRef.current?.scrollIntoView({ block: "start" });
-      });
     }
     return () => {
       document.body.classList.remove("practice-route-active");
@@ -353,11 +349,27 @@ export default function SelectedWorkSection() {
   }, [page.type, page.practice?.id]);
 
   useEffect(() => {
-    const updatePage = () => setPage(getPageFromLocation());
+    const updatePage = () => {
+      setPage(getPageFromLocation());
+      if (
+        window.location.pathname === "/" &&
+        window.location.hash === "#projects"
+      ) {
+        window.requestAnimationFrame(() => {
+          sectionRef.current?.scrollIntoView({
+            block: "start",
+            behavior: "instant",
+          });
+        });
+      }
+    };
     const showPractices = () => {
       window.history.pushState({ practiceList: true }, "", "/#projects");
       setPage({ type: "practices" });
       window.dispatchEvent(new Event("portfolio:route-change"));
+      window.requestAnimationFrame(() => {
+        sectionRef.current?.scrollIntoView({ block: "start" });
+      });
     };
     window.addEventListener("popstate", updatePage);
     window.addEventListener("portfolio:show-practices", showPractices);

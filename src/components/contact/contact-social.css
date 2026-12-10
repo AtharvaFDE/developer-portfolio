@@ -1,0 +1,42 @@
+.social a {
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  transition:
+    transform 180ms ease,
+    opacity 180ms ease;
+}
+
+.social a:hover,
+.social a:focus-visible {
+  transform: translateY(-3px) scale(1.06);
+  opacity: 0.84;
+}
+
+.social a:focus-visible {
+  outline: 2px solid #91baff;
+  outline-offset: 1px;
+}
+
+.social-icon {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.social-icon--github {
+  filter: brightness(0) invert(1);
+}
+
+.social-icon--gmail {
+  width: 36px;
+  height: 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social a {
+    transition: none;
+  }
+}

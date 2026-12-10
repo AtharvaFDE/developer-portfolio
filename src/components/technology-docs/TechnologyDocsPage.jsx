@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { technologies } from "../../data/technologies.js";
 import "./technology-docs.css";
 
@@ -79,6 +80,9 @@ export default function TechnologyDocsPage() {
                     rel="noreferrer"
                     aria-label={`Open official ${technology.name} documentation`}
                   >
+                    <span className="technology-docs-arrow" aria-hidden="true">
+                      <ArrowUpRight size={17} strokeWidth={1.7} />
+                    </span>
                     <TechnologyIcon technology={technology} />
                     <span className="technology-docs-card-copy">
                       <strong>{technology.name}</strong>

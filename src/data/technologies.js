@@ -1,4 +1,10 @@
-import { BrainCircuit, Database, Network, Workflow } from "lucide-react";
+import {
+  BrainCircuit,
+  Database,
+  Download,
+  Network,
+  Upload,
+} from "lucide-react";
 
 export const technologies = [
   {
@@ -138,9 +144,14 @@ export const technologies = [
       },
       { name: "dbt", icon: "dbt-icon.svg", docsUrl: "https://docs.getdbt.com/" },
       {
-        name: "ETL / ELT",
-        Glyph: Workflow,
-        docsUrl: "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html",
+        name: "ETL",
+        Glyph: Upload,
+        docsUrl: "https://nifi.apache.org/documentation/",
+      },
+      {
+        name: "ELT",
+        Glyph: Download,
+        docsUrl: "https://nifi.apache.org/documentation/",
       },
     ],
   },
@@ -160,7 +171,92 @@ export const technologies = [
       {
         name: "AI Fundamentals",
         Glyph: BrainCircuit,
-        docsUrl: "https://developers.google.com/machine-learning/crash-course",
+        docsUrl: "https://www.tensorflow.org/learn",
+      },
+    ],
+  },
+  {
+    name: "Version Control",
+    items: [
+      {
+        name: "Git",
+        icon: "git.svg",
+        docsUrl: "https://git-scm.com/doc",
+      },
+      {
+        name: "GitHub",
+        icon: "github.svg",
+        docsUrl: "https://docs.github.com/",
+      },
+      {
+        name: "GitLab",
+        icon: "gitlab.svg",
+        docsUrl: "https://docs.gitlab.com/",
+      },
+    ],
+  },
+  {
+    name: "CI / CD",
+    items: [
+      {
+        name: "GitHub Actions",
+        icon: "github-actions.svg",
+        docsUrl: "https://docs.github.com/en/actions",
+      },
+      {
+        name: "Jenkins",
+        icon: "jenkins.svg",
+        docsUrl: "https://www.jenkins.io/doc/",
+      },
+    ],
+  },
+  {
+    name: "Containers & Orchestration",
+    items: [
+      {
+        name: "Docker",
+        icon: "docker.svg",
+        docsUrl: "https://docs.docker.com/",
+      },
+      {
+        name: "Docker Compose",
+        icon: "docker-compose.svg",
+        docsUrl: "https://docs.docker.com/compose/",
+      },
+      {
+        name: "Kubernetes",
+        icon: "kubernetes.svg",
+        docsUrl: "https://kubernetes.io/docs/",
+      },
+    ],
+  },
+  {
+    name: "Infrastructure as Code",
+    items: [
+      {
+        name: "Terraform",
+        icon: "terraform.svg",
+        docsUrl: "https://developer.hashicorp.com/terraform/docs",
+      },
+      {
+        name: "Ansible",
+        icon: "ansible.svg",
+        docsUrl: "https://docs.ansible.com/",
+      },
+    ],
+  },
+  {
+    name: "Monitoring & Visualization",
+    items: [
+      {
+        name: "Prometheus",
+        icon: "prometheus.svg",
+        docsUrl: "https://prometheus.io/docs/",
+      },
+      {
+        name: "Grafana",
+        icon: "grafana.svg",
+        docsUrl: "https://grafana.com/docs/",
       },
     ],
   },

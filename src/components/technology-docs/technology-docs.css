@@ -144,6 +144,57 @@
   outline-offset: 3px;
 }
 
+.technology-docs-arrow {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid #91baff38;
+  border-radius: 50%;
+  background: #5795ff12;
+  color: #91baff;
+  opacity: 0.78;
+  animation: technology-docs-arrow-pulse 2.2s ease-in-out infinite;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease,
+    color 180ms ease,
+    opacity 180ms ease;
+}
+
+@keyframes technology-docs-arrow-pulse {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  50% {
+    transform: translate(2px, -2px);
+  }
+}
+
+.technology-docs-card:hover .technology-docs-arrow,
+.technology-docs-card:focus-visible .technology-docs-arrow {
+  border-color: #91baffa8;
+  background: #5795ff28;
+  color: #e0edff;
+  opacity: 1;
+  animation-duration: 900ms;
+}
+
+.technology-docs-card:hover .technology-docs-arrow svg,
+.technology-docs-card:focus-visible .technology-docs-arrow svg {
+  transform: translate(1px, -1px);
+}
+
+.technology-docs-arrow svg {
+  transition: transform 180ms ease;
+}
+
 .technology-docs-icon {
   display: grid;
   width: 78px;
