@@ -19,6 +19,95 @@
   content: "";
 }
 
+@media (min-width: 1241px) {
+  .header .nav {
+    position: absolute;
+    left: 50%;
+    gap: clamp(12px, 1.8vw, 25px);
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1240px) {
+  .header {
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .header .brand {
+    order: 1;
+    margin-right: auto;
+  }
+
+  .header .header-actions {
+    order: 2;
+    margin-left: 0;
+  }
+
+  .header .menu {
+    display: block;
+    order: 3;
+    flex: 0 0 auto;
+    margin: 0;
+  }
+
+  .header .nav {
+    position: absolute;
+    top: 78px;
+    right: 12px;
+    left: 12px;
+    display: flex;
+    max-height: 0;
+    flex-direction: column;
+    gap: 0;
+    overflow: hidden;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background: #0b1422f5;
+    opacity: 0;
+    transform: translateY(-8px);
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      max-height 280ms ease,
+      padding 280ms ease,
+      opacity 180ms ease,
+      transform 220ms ease,
+      visibility 280ms;
+  }
+
+  .header .nav.show {
+    max-height: 420px;
+    padding: 12px;
+    border-color: var(--line);
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .header .nav a {
+    padding: 13px;
+    font-size: 13px;
+  }
+
+  .header .nav a.active::after {
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: 0;
+    width: 3px;
+    height: 18px;
+    transform: translateY(-50%);
+  }
+
+  :root[data-theme="day"] .header .nav {
+    background: #f8fbf2f5;
+  }
+}
+
 @media (min-width: 761px) and (max-width: 850px) {
   .header {
     padding-right: 20px;
