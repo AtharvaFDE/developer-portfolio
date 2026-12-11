@@ -56,28 +56,31 @@ const portraitImages = [
   { src: "/images/atharva0.png", alt: "Atharva standing with a relaxed smile" },
 ];
 
-function shouldShowSystemIntro() {
+function getSystemIntroVariant() {
   try {
     const isPageNavigation =
       window.sessionStorage.getItem(pageLoadingStorageKey) === "true";
     if (isPageNavigation) {
       window.sessionStorage.removeItem(pageLoadingStorageKey);
-      return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return "simple";
+      }
+      return null;
     }
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return false;
+      return null;
     }
 
     if (window.sessionStorage.getItem("portfolio-system-intro-seen")) {
-      return false;
+      return null;
     }
     window.sessionStorage.setItem("portfolio-system-intro-seen", "true");
-    return true;
+    return "cinematic";
   } catch (error) {
     if (error instanceof DOMException) {
       console.warn("Intro session preference could not be saved.", error);
-      return false;
+      return null;
     }
     throw error;
   }
@@ -813,7 +816,8 @@ function App() {
             ? "projects"
             : "home",
   );
-  const [showSystemIntro, setShowSystemIntro] = useState(shouldShowSystemIntro);
+  const [systemIntroVariant, setSystemIntroVariant] = useState(getSystemIntroVariant);
+  const [showRouteLoader, setShowRouteLoader] = useState(false);
 
   useEffect(() => {
     const markPageNavigation = () => {
@@ -846,18 +850,44 @@ function App() {
     const root = document.documentElement;
     root.classList.add("has-custom-cursor");
     let animationFrame = 0;
-    let cursorX = 0;
-    let cursorY = 0;
+    let targetX = window.innerWidth / 2;
+    let targetY = window.innerHeight / 2;
+    let cursorX = targetX;
+    let cursorY = targetY;
+    let hasMoved = false;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    const positionCursor = () => {
+    const animateCursor = () => {
+      if (reduceMotion.matches) {
+        cursorX = targetX;
+        cursorY = targetY;
+      } else {
+        cursorX += (targetX - cursorX) * 0.12;
+        cursorY += (targetY - cursorY) * 0.12;
+      }
+
       cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
-      animationFrame = 0;
+
+      if (
+        !reduceMotion.matches &&
+        (Math.abs(targetX - cursorX) > 0.1 ||
+          Math.abs(targetY - cursorY) > 0.1)
+      ) {
+        animationFrame = window.requestAnimationFrame(animateCursor);
+      } else {
+        animationFrame = 0;
+      }
     };
     const updateCursor = (event) => {
-      cursorX = event.clientX;
-      cursorY = event.clientY;
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (!hasMoved) {
+        cursorX = targetX;
+        cursorY = targetY;
+        hasMoved = true;
+      }
       if (!animationFrame) {
-        animationFrame = window.requestAnimationFrame(positionCursor);
+        animationFrame = window.requestAnimationFrame(animateCursor);
       }
 
       const target =
@@ -870,18 +900,29 @@ function App() {
       cursor.classList.toggle("is-interactive", Boolean(target));
     };
     const hideCursor = () => cursor.classList.remove("is-visible");
+    const showCursor = () => cursor.classList.add("is-visible");
+    const pressCursor = () => cursor.classList.add("is-pressed");
+    const releaseCursor = () => cursor.classList.remove("is-pressed");
 
     window.addEventListener("pointermove", updateCursor, { passive: true });
+    window.addEventListener("pointerenter", showCursor);
     window.addEventListener("pointerleave", hideCursor);
+    window.addEventListener("pointerdown", pressCursor, { passive: true });
+    window.addEventListener("pointerup", releaseCursor, { passive: true });
+    window.addEventListener("pointercancel", releaseCursor, { passive: true });
 
     return () => {
       window.cancelAnimationFrame(animationFrame);
       window.removeEventListener("pointermove", updateCursor);
+      window.removeEventListener("pointerenter", showCursor);
       window.removeEventListener("pointerleave", hideCursor);
+      window.removeEventListener("pointerdown", pressCursor);
+      window.removeEventListener("pointerup", releaseCursor);
+      window.removeEventListener("pointercancel", releaseCursor);
       root.classList.remove("has-custom-cursor");
-      cursor.classList.remove("is-visible", "is-interactive");
+      cursor.classList.remove("is-visible", "is-interactive", "is-pressed");
     };
-  }, []);
+  }, [activeSection]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -920,7 +961,7 @@ function App() {
     }
   }, [theme]);
   const completeSystemIntro = useCallback(() => {
-    setShowSystemIntro(false);
+    setSystemIntroVariant(null);
 
     if (
       window.location.pathname === "/" &&
@@ -1063,9 +1104,21 @@ function App() {
         window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       }
     };
-    window.addEventListener("portfolio:route-change", updateActiveRoute);
+    let routeLoaderTimer = 0;
+    const showSimpleRouteLoader = () => {
+      window.clearTimeout(routeLoaderTimer);
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setShowRouteLoader(true);
+      }
+      routeLoaderTimer = window.setTimeout(() => setShowRouteLoader(false), 900);
+    };
+    const updateRoute = () => {
+      updateActiveRoute();
+      showSimpleRouteLoader();
+    };
+    window.addEventListener("portfolio:route-change", updateRoute);
     window.addEventListener("portfolio:practice-open", scrollToPracticeTop);
-    window.addEventListener("popstate", updateActiveRoute);
+    window.addEventListener("popstate", updateRoute);
 
     return () => {
       window.cancelAnimationFrame(initialPositionFrame);
@@ -1074,9 +1127,10 @@ function App() {
       window.removeEventListener("scroll", updateHeader);
       window.removeEventListener("scroll", updateActiveSection);
       window.removeEventListener("portfolio:lenis-scroll", updateActiveSection);
-      window.removeEventListener("portfolio:route-change", updateActiveRoute);
+      window.removeEventListener("portfolio:route-change", updateRoute);
       window.removeEventListener("portfolio:practice-open", scrollToPracticeTop);
-      window.removeEventListener("popstate", updateActiveRoute);
+      window.removeEventListener("popstate", updateRoute);
+      window.clearTimeout(routeLoaderTimer);
       window.cancelAnimationFrame(activeSectionFrame);
       motionPreference.removeEventListener("change", updateSmoothScroll);
       lenis?.destroy();
@@ -1085,13 +1139,24 @@ function App() {
 
   return (
     <>
-      <span className="custom-cursor" ref={cursorRef} aria-hidden="true" />
-      {showSystemIntro && (
+      <span className="custom-cursor" ref={cursorRef} aria-hidden="true">
+        Cursor
+      </span>
+      {systemIntroVariant && (
         <SystemIntro
           onComplete={completeSystemIntro}
+          variant={systemIntroVariant}
         />
       )}
-      <header className={`header${scrolled ? " scrolled" : ""}`}>
+      {showRouteLoader && !systemIntroVariant && (
+        <SystemIntro
+          onComplete={() => setShowRouteLoader(false)}
+          variant="simple"
+        />
+      )}
+      <header
+        className={`header${scrolled ? " scrolled" : ""}`}
+      >
         <a
           className="brand"
           href={isStandalonePageRoute() ? "/#home" : "#home"}
@@ -1290,9 +1355,6 @@ function App() {
           </div>
           <div className="person-glow" />
           <CinematicPortrait portraits={portraitImages} />
-          <div className="hero-signature" aria-hidden="true">
-            Atharva <span>Deshmukh</span>
-          </div>
           <a className="scroll" href="#about" aria-label="Scroll to the About section">
             <span className="scroll-mouse" aria-hidden="true">
               <i />

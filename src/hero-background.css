@@ -143,25 +143,6 @@ header .connect-btn:focus-visible {
   outline: none;
 }
 
-.hero-signature {
-  position: absolute;
-  z-index: 7;
-  right: clamp(115px, 14vw, 190px);
-  bottom: clamp(55px, 10vh, 105px);
-  color: #edf4ff;
-  font: italic 500 24px / 1.1 "Segoe Script", "Brush Script MT", cursive;
-  letter-spacing: -0.5px;
-  text-shadow: 0 2px 12px #080e17c7;
-  white-space: nowrap;
-  transform: rotate(-8deg);
-  pointer-events: none;
-}
-
-.hero-signature span {
-  margin-left: 3px;
-  font-size: 0.72em;
-  opacity: 0.9;
-}
 
 .header {
   transition:
@@ -682,11 +663,6 @@ header .connect-btn:focus-visible {
     bottom: 0;
   }
 
-  .hero-signature {
-    right: 5%;
-    bottom: 6%;
-    font-size: clamp(17px, 5vw, 21px);
-  }
 
   .hero-metrics {
     max-width: 52%;
